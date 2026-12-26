@@ -313,11 +313,16 @@ let stats=load('stats',{});
 let tab=load('tab','all'),cat='all',q='';
 let cur=null,playing=false,hls=null,retry=0,want=false;
 // MBC 주소는 Cloudflare 워커가, PC 스피커 명령은 ntfy → 노트4 서버가 받아 PC 'PC 스피커' 창으로 전달
-const WORKER='https://my-radio.ssangku2.workers.dev',NTFY='https://ntfy.sh';
+const WORKER='https://my-radio.ssangku2.workers.dev';
 let out=load('out','phone'),pcCode=load('pcCode','');
 // 라디오에 연결 코드가 없으면, 같은 폰의 '나만의 TV'에 저장된 코드를 그대로 씀
 if(!pcCode){try{const t=JSON.parse(localStorage.getItem('tv.pcCode')||'""');if(/^[A-Za-z0-9_-]{6,64}$/.test(t)){pcCode=t;save('pcCode',t)}}catch(e){}}
-const pcSend=m=>fetch(`${NTFY}/${pcCode}-radio`,{method:'POST',body:JSON.stringify(m)}).catch(()=>toast('인터넷 연결을 확인해 주세요'));
+// PC 스피커 명령은 우리 워커의 전달 통로(/relay)로 노트4에 보냄 (예전엔 ntfy.sh를 썼는데 집 인터넷 주소가 막혀 바꿈)
+const pcFail=(st,msg)=>{clearTimeout(pcWait);if(out==='pc'){want=false;setPlaying(false);setState(st)}toast(msg)};
+const pcSend=async m=>{let r;
+ try{r=await fetch(`${WORKER}/relay?to=home&k=${encodeURIComponent(pcCode)}`,{method:'POST',body:JSON.stringify(m)})}catch(e){pcFail('연결 안 됨','인터넷 연결을 확인해 주세요');return}
+ if(!r.ok){pcFail('전달 실패',`PC로 명령을 보내지 못했어요 (오류 ${r.status}). 잠시 뒤 다시 해 주세요.`);return}
+ const j=await r.json().catch(()=>({}));if(j.sent===0&&m.a!=='ping'&&m.a!=='vol')pcFail('노트4 연결 안 됨','노트4 서버가 연결돼 있지 않아요. 노트4가 켜져 있고 와이파이에 연결돼 있는지 확인해 주세요.')};
 const au=$('#au');
 const all=()=>ST.concat(mine);
 const byId=id=>all().find(s=>s.id===id);
@@ -688,10 +693,14 @@ const pcState=m=>{if(!m||m.t!=='st'||out!=='pc')return;clearTimeout(pcWait);
  pcInfo(m.on?`PC: ${String(m.title||'').replace(/^\S+\s/,'')} · 소리 ${m.vol}%`:'PC 스피커 연결됨');
  if(m.on){want=true;setPlaying(true);setState('PC에서 재생 중')}
  else{want=false;setPlaying(false);setState(m.re==='cast'?'PC 재생 실패':'정지')}};
-const pcListen=()=>{if(es||!pcCode||!window.EventSource)return;
- es=new EventSource(`${NTFY}/${pcCode}-radio-st/sse`);
- es.addEventListener('message',e=>{try{const d=JSON.parse(e.data);pcState(JSON.parse(d.message))}catch(x){}})};
-const pcClose=()=>{if(es){es.close();es=null}clearTimeout(pcWait)};
+const pcListen=()=>{if(es||!pcCode)return;
+ const w=es=new WebSocket(`${WORKER.replace('https','wss')}/relay?role=app&k=${encodeURIComponent(pcCode)}`);
+ w.onmessage=e=>{if(es===w)try{pcState(JSON.parse(e.data))}catch(x){}};
+ w.onclose=()=>{if(es!==w)return;es=null;setTimeout(()=>{if(out==='pc')pcListen()},3000)}};
+const pcDrop=()=>{if(es){const w=es;es=null;w.close()}};
+const pcClose=()=>{pcDrop();clearTimeout(pcWait)};
+// 앱을 내렸다 다시 열면 연결이 끊긴 줄 모를 수 있어 새로 붙임
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&out==='pc'&&pcCode){pcDrop();pcListen()}});
 const outUi=()=>{phoneOn();$('#outPhone').setAttribute('aria-pressed',out==='phone');$('#outPc').setAttribute('aria-pressed',out==='pc');if(out!=='pc')pcInfo('')};
 const setOut=o=>{if(o===out)return;
  if(o==='pc'&&!pcCode){toast('PC 스피커 연결 링크로 이 앱을 한 번 열어 주세요');return}

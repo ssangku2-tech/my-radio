@@ -195,10 +195,51 @@ export default {
       const stub = env.CAPHUB.get(env.CAPHUB.idFromName(k));
       return stub.fetch(req);
     }
+    // PC 스피커 전달 통로: 폰 앱 ↔ 노트4 서버. k = 연결 코드
+    //   WebSocket ?role=home (노트4) | ?role=app (폰): 받기.  POST ?to=home (폰 → 노트4) | ?to=app (노트4 → 폰): 보내기
+    if (url.pathname === '/relay') {
+      if (req.method === 'OPTIONS') return new Response(null, { headers: { ...CORS, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' } });
+      const k = url.searchParams.get('k') || '';
+      if (!/^[A-Za-z0-9_-]{6,64}$/.test(k)) return json({ error: 'bad key' }, 400);
+      return env.RELAY.get(env.RELAY.idFromName(k)).fetch(req);
+    }
     if (url.pathname === '/ping') return new Response('ok', { headers: CORS });
     return new Response('not found', { status: 404, headers: CORS });
   }
 };
+
+// 연결 코드 하나에 하나: 명령과 상태를 그대로 넘겨 줌. 할 일이 없으면 연결만 둔 채 잠듦(hibernation)
+export class Relay {
+  constructor(state) {
+    this.state = state; this.last = null;
+    state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));   // 잠든 채로 답함
+  }
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (req.headers.get('Upgrade') === 'websocket') {
+      const role = url.searchParams.get('role') === 'home' ? 'home' : 'app';
+      // 노트4는 하나만: 끊긴 줄 모르고 남은 옛 연결이 있으면 명령이 두 번 갈 수 있음
+      if (role === 'home') for (const w of this.state.getWebSockets('home')) { try { w.close(1000, 'replaced'); } catch (e) {} }
+      const [client, server] = Object.values(new WebSocketPair());
+      this.state.acceptWebSocket(server, [role]);
+      // 폰이 잠깐 끊긴 사이에 온 답은 다시 붙을 때 전해 줌
+      if (role === 'app' && this.last && Date.now() - this.last.at < 15000) server.send(this.last.text);
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    if (req.method !== 'POST') return json({ home: this.open('home').length });
+    const text = await req.text();
+    if (text.length > 4000) return json({ error: 'too long' }, 413);
+    const to = url.searchParams.get('to') === 'app' ? 'app' : 'home';
+    if (to === 'app') this.last = { text, at: Date.now() }; else this.last = null;
+    let n = 0;
+    for (const w of this.open(to)) { try { w.send(text); n++; } catch (e) {} }
+    return json({ sent: n });
+  }
+  open(role) { return this.state.getWebSockets(role).filter(w => w.readyState === 1); }
+  webSocketMessage() {}
+  webSocketClose(ws, code) { try { ws.close(1000); } catch (e) {} }
+  webSocketError() {}
+}
 
 // 연결 코드 하나에 하나: 최근 3분 자막 조각을 메모리에 둠 (저장하지 않음)
 export class CapHub {

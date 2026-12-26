@@ -9,6 +9,14 @@ binding = "AI"
 name = "CAPHUB"
 class_name = "CapHub"
 
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "Relay"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["CapHub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Relay"]
