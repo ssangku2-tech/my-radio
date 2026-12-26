@@ -247,51 +247,54 @@ footer{color:var(--mute);font-size:13px}
 {
 const BBC=(s,p)=>`https://as-hls-ww-live.akamaized.net/${p}/live/ww/${s}/${s}.isml/${s}-audio%3d96000.norewind.m3u8`;
 const ST=[
- // 한국
- {id:'kbs1r',n:'KBS 1라디오',g:'kr',c:'news',d:'뉴스·시사 · 97.3MHz',kbs:21},
- {id:'kbs2r',n:'KBS 해피FM',g:'kr',c:'talk',d:'2라디오 · 가요·생활 · 106.1MHz',kbs:22},
- {id:'kbs1fm',n:'KBS 클래식FM',g:'kr',c:'classic',d:'1FM · 클래식 · 93.1MHz',kbs:24},
+ // 한국 FM: 주파수 순
  {id:'kbs2fm',n:'KBS 쿨FM',g:'kr',c:'music',d:'2FM · 가요·팝 · 89.1MHz',kbs:25},
- {id:'kbs3r',n:'KBS 3라디오',g:'kr',c:'talk',d:'사랑의소리 · 104.9MHz',kbs:23},
- {id:'kbshm',n:'KBS 한민족방송',g:'kr',c:'talk',d:'해외동포 방송',kbs:26},
- {id:'mbcsfm',n:'MBC 표준FM',g:'kr',c:'talk',d:'시사·음악 · 95.9MHz',mbc:'sfm'},
  {id:'mbcfm4u',n:'MBC FM4U',g:'kr',c:'music',d:'음악 · 91.9MHz',mbc:'mfm'},
- {id:'mbcatm',n:'MBC 올댓뮤직',g:'kr',c:'music',d:'음악 전문 디지털 채널',mbc:'chm'},
- {id:'sbslove',n:'SBS 러브FM',g:'kr',c:'talk',d:'시사·생활 · 103.5MHz',sbs:'lovepc/lovefm'},
- {id:'sbspower',n:'SBS 파워FM',g:'kr',c:'music',d:'가요·팝·예능 · 107.7MHz',sbs:'powerpc/powerfm'},
- {id:'cbs981',n:'CBS 표준FM',g:'kr',c:'news',d:'시사·교양 · 98.1MHz',u:'https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8'},
+ {id:'kbs1fm',n:'KBS 클래식FM',g:'kr',c:'classic',d:'1FM · 클래식 · 93.1MHz',kbs:24},
  {id:'cbs939',n:'CBS 음악FM',g:'kr',c:'music',d:'음악 · 93.9MHz',u:'https://m-aac.cbs.co.kr/mweb_cbs939/_definst_/cbs939.stream/playlist.m3u8'},
- {id:'cbsjoy',n:'CBS JOY4U',g:'kr',c:'music',d:'CCM 디지털 채널',u:'https://m-aac.cbs.co.kr/mweb_cbscmc/_definst_/cbscmc.stream/playlist.m3u8'},
- {id:'ebs',n:'EBS FM',g:'kr',c:'talk',d:'교육·외국어 · 104.5MHz',u:'https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8'},
  {id:'ytn',n:'YTN 라디오',g:'kr',c:'news',d:'뉴스 · 94.5MHz',u:'https://radiolive.ytn.co.kr/radio/_definst_/20211118_fmlive/playlist.m3u8'},
  {id:'tbs',n:'TBS FM',g:'kr',c:'talk',d:'서울 · 95.1MHz',u:'https://cdnfm.tbs.seoul.kr/tbs/_definst_/tbs_fm_web_360.smil/playlist.m3u8'},
- {id:'tbsefm',n:'TBS eFM',g:'kr',c:'talk',d:'서울 영어방송 · 101.3MHz',u:'https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/playlist.m3u8'},
+ {id:'mbcsfm',n:'MBC 표준FM',g:'kr',c:'talk',d:'시사·음악 · 95.9MHz',mbc:'sfm'},
+ {id:'kbs1r',n:'KBS 1라디오',g:'kr',c:'news',d:'뉴스·시사 · 97.3MHz',kbs:21},
+ {id:'cbs981',n:'CBS 표준FM',g:'kr',c:'news',d:'시사·교양 · 98.1MHz',u:'https://m-aac.cbs.co.kr/mweb_cbs981/_definst_/cbs981.stream/playlist.m3u8'},
  {id:'gugak',n:'국악방송',g:'kr',c:'classic',d:'국악 · 99.1MHz',u:'https://mgugaklive.nowcdn.co.kr/gugakradio/gugakradio.stream/playlist.m3u8'},
+ {id:'tbsefm',n:'TBS eFM',g:'kr',c:'talk',d:'서울 영어방송 · 101.3MHz',u:'https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/playlist.m3u8'},
+ {id:'sbslove',n:'SBS 러브FM',g:'kr',c:'talk',d:'시사·생활 · 103.5MHz',sbs:'lovepc/lovefm'},
+ {id:'ebs',n:'EBS FM',g:'kr',c:'talk',d:'교육·외국어 · 104.5MHz',u:'https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8'},
+ {id:'kbs3r',n:'KBS 3라디오',g:'kr',c:'talk',d:'사랑의소리 · 104.9MHz',kbs:23},
+ {id:'kbs2r',n:'KBS 해피FM',g:'kr',c:'talk',d:'2라디오 · 가요·생활 · 106.1MHz',kbs:22},
+ {id:'sbspower',n:'SBS 파워FM',g:'kr',c:'music',d:'가요·팝·예능 · 107.7MHz',sbs:'powerpc/powerfm'},
+ // 한국 디지털(주파수 없음): 이름 순
  {id:'arirang',n:'Arirang Radio',g:'kr',c:'news',d:'아리랑 영어 라디오',u:'https://amdlive-ch03-ctnd-com.akamaized.net/arirang_3ch/smil:arirang_3ch.smil/playlist.m3u8'},
- // 해외 영어권
- {id:'bbcws',cap:'bbcws',n:'BBC World Service',g:'en',c:'news',d:'영국 · 세계 뉴스',u:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'},
+ {id:'cbsjoy',n:'CBS JOY4U',g:'kr',c:'music',d:'CCM 디지털 채널',u:'https://m-aac.cbs.co.kr/mweb_cbscmc/_definst_/cbscmc.stream/playlist.m3u8'},
+ {id:'kbshm',n:'KBS 한민족방송',g:'kr',c:'talk',d:'해외동포 방송',kbs:26},
+ {id:'mbcatm',n:'MBC 올댓뮤직',g:'kr',c:'music',d:'음악 전문 디지털 채널',mbc:'chm'},
+ // 영국: 이름 순
  {id:'bbc1',n:'BBC Radio 1',g:'en',c:'music',d:'영국 · 최신 팝',u:BBC('bbc_radio_one','pool_01505109')},
  {id:'bbc2',n:'BBC Radio 2',g:'en',c:'music',d:'영국 · 팝·올디스',u:BBC('bbc_radio_two','pool_74208725')},
  {id:'bbc3',n:'BBC Radio 3',g:'en',c:'classic',d:'영국 · 클래식',u:BBC('bbc_radio_three','pool_23461179')},
  {id:'bbc4',n:'BBC Radio 4',g:'en',c:'talk',d:'영국 · 시사·드라마',u:BBC('bbc_radio_fourfm','pool_55057080')},
  {id:'bbc6',n:'BBC Radio 6 Music',g:'en',c:'music',d:'영국 · 얼터너티브',u:BBC('bbc_6music','pool_81827798')},
- {id:'npr',cap:'npr',n:'NPR News',g:'en',c:'news',d:'미국 · 공영 뉴스',u:'https://npr-ice.streamguys1.com/live.mp3'},
- {id:'wnyc',cap:'wnyc',n:'WNYC 93.9',g:'en',c:'talk',d:'미국 뉴욕 · 공영',u:'https://fm939.wnyc.org/wnycfm'},
- {id:'cnn',cap:'cnn',n:'CNN',g:'en',c:'news',d:'미국 · 뉴스 오디오',u:'https://tunein.cdnstream1.com/2868_96.mp3'},
+ {id:'bbcws',cap:'bbcws',n:'BBC World Service',g:'en',c:'news',d:'영국 · 세계 뉴스',u:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'},
+ {id:'capital',n:'Capital FM',g:'en',c:'music',d:'영국 · 히트곡',u:'https://media-ice.musicradio.com/CapitalMP3'},
+ {id:'classicfm',n:'Classic FM',g:'en',c:'classic',d:'영국 · 클래식',u:'https://media-ice.musicradio.com/ClassicFMMP3'},
+ {id:'heart',n:'Heart London',g:'en',c:'music',d:'영국 · 팝',u:'https://media-ice.musicradio.com/HeartLondonMP3'},
  {id:'lbc',cap:'lbc',n:'LBC',g:'en',c:'news',d:'영국 · 뉴스·토크',u:'https://media-ice.musicradio.com/LBCUKMP3'},
  {id:'times',cap:'times',mime:'audio/aac',n:'Times Radio',g:'en',c:'news',d:'영국 · 뉴스',u:'https://timesradio.wireless.radio/stream'},
+ // 미국: 이름 순
+ {id:'afn',n:'AFN Eagle',g:'en',c:'music',d:'주한미군 방송 · 팝',u:'https://18533.live.streamtheworld.com/AFNP_OSNAAC_SC'},
+ {id:'cnn',cap:'cnn',n:'CNN',g:'en',c:'news',d:'미국 · 뉴스 오디오',u:'https://tunein.cdnstream1.com/2868_96.mp3'},
  {id:'kexp',n:'KEXP 90.3',g:'en',c:'music',d:'미국 시애틀 · 인디',u:'https://kexp-mp3-128.streamguys1.com/kexp128.mp3'},
- {id:'classicfm',n:'Classic FM',g:'en',c:'classic',d:'영국 · 클래식',u:'https://media-ice.musicradio.com/ClassicFMMP3'},
- {id:'wqxr',n:'WQXR',g:'en',c:'classic',d:'미국 뉴욕 · 클래식',u:'https://stream.wqxr.org/wqxr'},
- {id:'swissclassic',n:'Radio Swiss Classic',g:'en',c:'classic',d:'스위스 · 클래식 · 광고 없음',u:'https://stream.srg-ssr.ch/m/rsc_de/mp3_128'},
- {id:'brklassik',n:'BR-Klassik',g:'en',c:'classic',d:'독일 바이에른 · 클래식',u:'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high'},
- {id:'francemusique',n:'France Musique',g:'en',c:'classic',d:'프랑스 · 클래식·재즈',u:'https://icecast.radiofrance.fr/francemusique-midfi.mp3'},
- {id:'venice',n:'Venice Classic Radio',g:'en',c:'classic',d:'이탈리아 베네치아 · 클래식',u:'https://uk2.streamingpulse.com/ssl/vcr1'},
- {id:'heart',n:'Heart London',g:'en',c:'music',d:'영국 · 팝',u:'https://media-ice.musicradio.com/HeartLondonMP3'},
- {id:'capital',n:'Capital FM',g:'en',c:'music',d:'영국 · 히트곡',u:'https://media-ice.musicradio.com/CapitalMP3'},
+ {id:'npr',cap:'npr',n:'NPR News',g:'en',c:'news',d:'미국 · 공영 뉴스',u:'https://npr-ice.streamguys1.com/live.mp3'},
  {id:'rp',n:'Radio Paradise',g:'en',c:'music',d:'미국 · 광고 없는 록·팝',u:'https://stream.radioparadise.com/mp3-128'},
  {id:'rpmellow',n:'RP Mellow',g:'en',c:'music',d:'Radio Paradise · 잔잔한 믹스',u:'https://stream.radioparadise.com/mellow-128'},
- {id:'afn',n:'AFN Eagle',g:'en',c:'music',d:'주한미군 방송 · 팝',u:'https://18533.live.streamtheworld.com/AFNP_OSNAAC_SC'}
+ {id:'wnyc',cap:'wnyc',n:'WNYC 93.9',g:'en',c:'talk',d:'미국 뉴욕 · 공영',u:'https://fm939.wnyc.org/wnycfm'},
+ {id:'wqxr',n:'WQXR',g:'en',c:'classic',d:'미국 뉴욕 · 클래식',u:'https://stream.wqxr.org/wqxr'},
+ // 유럽: 나라 이름 순 (독일·스위스·이탈리아·프랑스)
+ {id:'brklassik',n:'BR-Klassik',g:'en',c:'classic',d:'독일 바이에른 · 클래식',u:'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high'},
+ {id:'swissclassic',n:'Radio Swiss Classic',g:'en',c:'classic',d:'스위스 · 클래식 · 광고 없음',u:'https://stream.srg-ssr.ch/m/rsc_de/mp3_128'},
+ {id:'venice',n:'Venice Classic Radio',g:'en',c:'classic',d:'이탈리아 베네치아 · 클래식',u:'https://uk2.streamingpulse.com/ssl/vcr1'},
+ {id:'francemusique',n:'France Musique',g:'en',c:'classic',d:'프랑스 · 클래식·재즈',u:'https://icecast.radiofrance.fr/francemusique-midfi.mp3'}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -370,8 +373,8 @@ tab='all';
 const CATS=[['all','전체'],['news','뉴스'],['music','음악'],['talk','교양'],['abroad','해외']];
 const inCat=(s,k)=>k==='music'?s.c==='music'||s.c==='classic':k==='abroad'?s.g==='en':s.c===k;
 const listNow=()=>{
- // 전에 즐겨찾기로 골라 둔 채널(과 세계 검색에서 ＋한 채널)은 목록 맨 앞에
- const fv=favs.map(byId).filter(Boolean);let l=fv.concat(all().filter(s=>!favs.includes(s.id)));
+ // 세계 검색에서 ＋한 채널만 맨 앞에, 나머지는 ST에 적힌 순서(한국 주파수 순 → 해외 나라별 이름 순)
+ let l=mine.filter(s=>favs.includes(s.id)).concat(ST,mine.filter(s=>!favs.includes(s.id)));
  if(cat!=='all')l=l.filter(s=>inCat(s,cat));
  return l};
 const render=()=>{
